@@ -9,6 +9,14 @@ struct PopupItemModifier<Popup: View, Background: View, Item: Identifiable & Equ
         isUserInstructToPresent != nil ? isViewAppeared : false
     }
 
+    /// Mirrors UIAlertController: zooms in slightly from above 1 on appear, shrinks slightly on dismiss.
+    var popupScale: CGFloat {
+        if presentationAnimationTrigger {
+            return 1
+        }
+        return isUserInstructToPresent != nil ? PopupScale.appearing : PopupScale.dismissing
+    }
+
     let animation: Animation
     let duration: UInt64
     let delay: UInt64?
@@ -41,7 +49,8 @@ struct PopupItemModifier<Popup: View, Background: View, Item: Identifiable & Equ
         ) { item in
             popup(item)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .scaleEffect(presentationAnimationTrigger ? 1 : 0)
+                .scaleEffect(popupScale)
+                .opacity(presentationAnimationTrigger ? 1 : 0)
                 .background(
                     background(presentationAnimationTrigger)
                         .ignoresSafeArea()
