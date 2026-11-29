@@ -40,6 +40,8 @@ public struct ContentView: View {
 ```
 
 ### Customizing Animation
+By default, the popup is presented like a system alert: the background dims while the content fades in and settles from a slightly enlarged scale (1.1) to its natural size, driven by a low-bounce spring (`.spring(response: 0.3, dampingFraction: 0.88)`). On dismiss, it fades out while shrinking slightly.
+
 You can also customize the animation by providing an animation parameter to the .popup modifier. Here's an example:
 ```Swift
 .popup(isPresented: $isPopupPresented, duration: .seconds(0.5), animation: .easeIn(duration: 0.5)) {
@@ -47,7 +49,7 @@ You can also customize the animation by providing an animation parameter to the 
 }
 ```
 > **Warning**
-> The `duration` parameter must be greater than the `duration` of the `animation`.
+> The `duration` parameter must be greater than the time the `animation` takes to settle. For springs, this can be longer than their nominal `response`/`duration`.
 
 ### Customizing Background
 You can also customize the background view that appears behind the popup. By default, a semi-transparent black view is used. To use a different view, provide a background parameter to the .popup modifier:
