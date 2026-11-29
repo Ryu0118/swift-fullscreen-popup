@@ -95,7 +95,7 @@ private struct AnimatableFullScreenItemViewModifier<FullScreenContent: View, Ite
             }
             .fullScreenCover(item: $isActualPresented) { item in
                 fullScreenContent(item)
-                    .background(BackgroundTransparentView())
+                    .transparentPresentationBackground()
                     .onAppear {
                         enableUIViewAnimationsIfNeeded()
                         onAppear()
@@ -168,7 +168,7 @@ private struct AnimatableFullScreenViewModifier<FullScreenContent: View>: ViewMo
             }
             .fullScreenCover(isPresented: $isActualPresented) {
                 fullScreenContent()
-                    .background(BackgroundTransparentView())
+                    .transparentPresentationBackground()
                     .onAppear {
                         enableUIViewAnimationsIfNeeded()
                         onAppear()
@@ -195,6 +195,18 @@ private func enableUIViewAnimationsIfNeeded() {
     }
 }
 
+private extension View {
+    /// Makes the fullScreenCover container transparent so only the popup's own background is visible.
+    @ViewBuilder
+    func transparentPresentationBackground() -> some View {
+        if #available(iOS 16.4, *) {
+            presentationBackground(.clear)
+        } else {
+            background(BackgroundTransparentView())
+        }
+    }
+}
+
 private struct BackgroundTransparentView: UIViewRepresentable {
     func makeUIView(context _: Context) -> UIView {
         TransparentView()
@@ -203,8 +215,17 @@ private struct BackgroundTransparentView: UIViewRepresentable {
     func updateUIView(_: UIView, context _: Context) {}
 
     private class TransparentView: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            clearContainerBackground()
+        }
+
         override func layoutSubviews() {
             super.layoutSubviews()
+            clearContainerBackground()
+        }
+
+        private func clearContainerBackground() {
             superview?.superview?.backgroundColor = .clear
         }
     }
