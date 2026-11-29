@@ -54,7 +54,11 @@ struct PopupModifier<Popup: View, Background: View>: ViewModifier {
                 )
                 .animation(animation, value: presentationAnimationTrigger)
         } onAppear: {
-            isViewAppeared = isUserInstructToPresent
+            // Start the animation on the next run loop turn so the cover's first (heavy) frame
+            // is committed in its initial state first; otherwise the opening frames are dropped.
+            DispatchQueue.main.async {
+                isViewAppeared = isUserInstructToPresent
+            }
         } onDisappear: {
             isViewAppeared = isUserInstructToPresent
         }
