@@ -48,9 +48,10 @@ struct PopupItemModifier<Popup: View, Background: View, Item: Identifiable & Equ
                 )
                 .animation(animation, value: presentationAnimationTrigger)
         } onAppear: {
-            isViewAppeared = true
+            isViewAppeared = isUserInstructToPresent != nil
         } onDisappear: {
-            isViewAppeared = false
+            // When swapping items, the old cover may disappear after the new one appears.
+            isViewAppeared = isUserInstructToPresent != nil
         }
     }
 }
