@@ -72,40 +72,47 @@ private struct AnimatableFullScreenItemViewModifier<FullScreenContent: View, Ite
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: isUserInstructToPresentItem) { isUserInstructToPresent in
-                UIView.setAnimationsEnabled(false)
-                if isUserInstructToPresent != nil {
+            .onChange(of: isUserInstructToPresentItem) { newItem in
+                if newItem != nil {
                     if let delay {
                         Task {
-                            try await Task.sleep(nanoseconds: delay)
-                            isActualPresented = isUserInstructToPresent
+                            try? await Task.sleep(nanoseconds: delay)
+                            // Ignore if the request changed while waiting.
+                            guard isUserInstructToPresentItem == newItem else { return }
+                            setActualPresented(newItem)
                         }
                     } else {
-                        isActualPresented = isUserInstructToPresent
+                        setActualPresented(newItem)
                     }
                 } else {
+                    // Keep the cover alive while the dismiss animation runs.
                     Task {
-                        try await Task.sleep(nanoseconds: nanoseconds)
-                        isActualPresented = isUserInstructToPresent
+                        try? await Task.sleep(nanoseconds: nanoseconds)
+                        guard isUserInstructToPresentItem == newItem else { return }
+                        setActualPresented(newItem)
                     }
                 }
             }
             .fullScreenCover(item: $isActualPresented) { item in
                 fullScreenContent(item)
-                    .background(BackgroundTransparentView())
+                    .transparentPresentationBackground()
                     .onAppear {
-                        if !UIView.areAnimationsEnabled {
-                            UIView.setAnimationsEnabled(true)
-                            onAppear()
-                        }
+                        enableUIViewAnimationsIfNeeded()
+                        onAppear()
                     }
                     .onDisappear {
-                        if !UIView.areAnimationsEnabled {
-                            UIView.setAnimationsEnabled(true)
-                            onDisappear()
-                        }
+                        enableUIViewAnimationsIfNeeded()
+                        onDisappear()
                     }
             }
+    }
+
+    /// Swaps the presented item without UIKit's slide-up animation.
+    /// UIKit animations are disabled only for the instant of the swap and re-enabled when the cover appears/disappears.
+    private func setActualPresented(_ item: Item?) {
+        guard isActualPresented != item else { return }
+        UIView.setAnimationsEnabled(false)
+        isActualPresented = item
     }
 }
 
@@ -138,40 +145,65 @@ private struct AnimatableFullScreenViewModifier<FullScreenContent: View>: ViewMo
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: isUserInstructToPresent) { isUserInstructToPresent in
-                UIView.setAnimationsEnabled(false)
-                if isUserInstructToPresent {
+            .onChange(of: isUserInstructToPresent) { newValue in
+                if newValue {
                     if let delay {
                         Task {
-                            try await Task.sleep(nanoseconds: delay)
-                            isActualPresented = isUserInstructToPresent
+                            try? await Task.sleep(nanoseconds: delay)
+                            // Ignore if the request changed while waiting.
+                            guard isUserInstructToPresent == newValue else { return }
+                            setActualPresented(newValue)
                         }
                     } else {
-                        isActualPresented = isUserInstructToPresent
+                        setActualPresented(newValue)
                     }
                 } else {
+                    // Keep the cover alive while the dismiss animation runs.
                     Task {
-                        try await Task.sleep(nanoseconds: nanoseconds)
-                        isActualPresented = isUserInstructToPresent
+                        try? await Task.sleep(nanoseconds: nanoseconds)
+                        guard isUserInstructToPresent == newValue else { return }
+                        setActualPresented(newValue)
                     }
                 }
             }
             .fullScreenCover(isPresented: $isActualPresented) {
                 fullScreenContent()
-                    .background(BackgroundTransparentView())
+                    .transparentPresentationBackground()
                     .onAppear {
-                        if !UIView.areAnimationsEnabled {
-                            UIView.setAnimationsEnabled(true)
-                            onAppear()
-                        }
+                        enableUIViewAnimationsIfNeeded()
+                        onAppear()
                     }
                     .onDisappear {
-                        if !UIView.areAnimationsEnabled {
-                            UIView.setAnimationsEnabled(true)
-                            onDisappear()
-                        }
+                        enableUIViewAnimationsIfNeeded()
+                        onDisappear()
                     }
             }
+    }
+
+    /// Toggles the cover without UIKit's slide-up animation.
+    /// UIKit animations are disabled only for the instant of the toggle and re-enabled when the cover appears/disappears.
+    private func setActualPresented(_ isPresented: Bool) {
+        guard isActualPresented != isPresented else { return }
+        UIView.setAnimationsEnabled(false)
+        isActualPresented = isPresented
+    }
+}
+
+private func enableUIViewAnimationsIfNeeded() {
+    if !UIView.areAnimationsEnabled {
+        UIView.setAnimationsEnabled(true)
+    }
+}
+
+private extension View {
+    /// Makes the fullScreenCover container transparent so only the popup's own background is visible.
+    @ViewBuilder
+    func transparentPresentationBackground() -> some View {
+        if #available(iOS 16.4, *) {
+            presentationBackground(.clear)
+        } else {
+            background(BackgroundTransparentView())
+        }
     }
 }
 
@@ -183,8 +215,17 @@ private struct BackgroundTransparentView: UIViewRepresentable {
     func updateUIView(_: UIView, context _: Context) {}
 
     private class TransparentView: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            clearContainerBackground()
+        }
+
         override func layoutSubviews() {
             super.layoutSubviews()
+            clearContainerBackground()
+        }
+
+        private func clearContainerBackground() {
             superview?.superview?.backgroundColor = .clear
         }
     }

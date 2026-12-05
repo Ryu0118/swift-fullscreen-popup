@@ -8,6 +8,14 @@ struct PopupModifier<Popup: View, Background: View>: ViewModifier {
         isUserInstructToPresent ? isViewAppeared : false
     }
 
+    /// Mirrors UIAlertController: zooms in slightly from above 1 on appear, shrinks slightly on dismiss.
+    var popupScale: CGFloat {
+        if presentationAnimationTrigger {
+            return 1
+        }
+        return isUserInstructToPresent ? PopupScale.appearing : PopupScale.dismissing
+    }
+
     let animation: Animation
     let duration: UInt64
     let delay: UInt64?
@@ -38,16 +46,28 @@ struct PopupModifier<Popup: View, Background: View>: ViewModifier {
         ) {
             popup(presentationAnimationTrigger)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .scaleEffect(presentationAnimationTrigger ? 1 : 0)
+                .scaleEffect(popupScale)
+                .opacity(presentationAnimationTrigger ? 1 : 0)
                 .background(
                     background(presentationAnimationTrigger)
                         .ignoresSafeArea()
                 )
                 .animation(animation, value: presentationAnimationTrigger)
         } onAppear: {
-            isViewAppeared = isUserInstructToPresent
+            // Start the animation on a later main-actor turn so the cover's first (heavy) frame
+            // is committed in its initial state first; otherwise the opening frames are dropped.
+            Task { @MainActor in
+                isViewAppeared = isUserInstructToPresent
+            }
         } onDisappear: {
             isViewAppeared = isUserInstructToPresent
         }
     }
+}
+
+enum PopupScale {
+    /// Initial scale before the popup appears.
+    static let appearing: CGFloat = 1.1
+    /// Final scale while the popup is dismissed.
+    static let dismissing: CGFloat = 0.95
 }

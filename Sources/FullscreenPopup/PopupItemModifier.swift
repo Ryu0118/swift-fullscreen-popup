@@ -9,6 +9,14 @@ struct PopupItemModifier<Popup: View, Background: View, Item: Identifiable & Equ
         isUserInstructToPresent != nil ? isViewAppeared : false
     }
 
+    /// Mirrors UIAlertController: zooms in slightly from above 1 on appear, shrinks slightly on dismiss.
+    var popupScale: CGFloat {
+        if presentationAnimationTrigger {
+            return 1
+        }
+        return isUserInstructToPresent != nil ? PopupScale.appearing : PopupScale.dismissing
+    }
+
     let animation: Animation
     let duration: UInt64
     let delay: UInt64?
@@ -41,16 +49,22 @@ struct PopupItemModifier<Popup: View, Background: View, Item: Identifiable & Equ
         ) { item in
             popup(item)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .scaleEffect(presentationAnimationTrigger ? 1 : 0)
+                .scaleEffect(popupScale)
+                .opacity(presentationAnimationTrigger ? 1 : 0)
                 .background(
                     background(presentationAnimationTrigger)
                         .ignoresSafeArea()
                 )
                 .animation(animation, value: presentationAnimationTrigger)
         } onAppear: {
-            isViewAppeared = true
+            // Start the animation on a later main-actor turn so the cover's first (heavy) frame
+            // is committed in its initial state first; otherwise the opening frames are dropped.
+            Task { @MainActor in
+                isViewAppeared = isUserInstructToPresent != nil
+            }
         } onDisappear: {
-            isViewAppeared = false
+            // When swapping items, the old cover may disappear after the new one appears.
+            isViewAppeared = isUserInstructToPresent != nil
         }
     }
 }

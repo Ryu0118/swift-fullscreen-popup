@@ -9,7 +9,7 @@ public extension View {
     ///   - isPresented: A binding to a Boolean value that determines whether to present the popup.
     ///   - duration: The duration of the popup animation. Default is 0.35 seconds.
     ///               Ensure this duration is longer than the animation's duration.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - popup: A closure returning the popup content. The closure takes a Boolean indicating the presentation state.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     /// - Returns: A view with the popup applied.
@@ -17,7 +17,7 @@ public extension View {
     func popup<Popup: View, Background: View>(
         isPresented: Binding<Bool>,
         duration: Duration = .seconds(0.35),
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping (_ isPresented: Bool) -> Popup
     ) -> some View {
@@ -41,7 +41,7 @@ public extension View {
     ///   - duration: The duration of the popup animation. Default is 0.35 seconds.
     ///               Ensure this duration is longer than the animation's duration.
     ///   - delay: The amount of time to wait before beginning the animations. Specify a value of 0 to begin the animations immediately.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - popup: A closure returning the popup content. The closure takes a Boolean indicating the presentation state.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     /// - Returns: A view with the popup applied.
@@ -50,7 +50,7 @@ public extension View {
         isPresented: Binding<Bool>,
         duration: Duration = .seconds(0.35),
         delay: Duration,
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping (_ isPresented: Bool) -> Popup
     ) -> some View {
@@ -74,7 +74,7 @@ public extension View {
     ///   - isPresented: A binding to a Boolean value that determines whether to present the popup.
     ///   - duration: The duration of the popup animation. Default is 0.35 seconds.
     ///               Ensure this duration is longer than the animation's duration.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - popup: A closure returning the popup content.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     /// - Returns: A view with the popup applied.
@@ -82,7 +82,7 @@ public extension View {
     func popup<Popup: View, Background: View>(
         isPresented: Binding<Bool>,
         duration: Duration = .seconds(0.35),
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping () -> Popup
     ) -> some View {
@@ -106,7 +106,7 @@ public extension View {
     ///   - duration: The duration of the popup animation. Default is 0.35 seconds.
     ///               Ensure this duration is longer than the animation's duration.
     ///   - delay: The amount of time to wait before beginning the animations. Specify a value of 0 to begin the animations immediately.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - popup: A closure returning the popup content.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     /// - Returns: A view with the popup applied.
@@ -115,7 +115,7 @@ public extension View {
         isPresented: Binding<Bool>,
         duration: Duration = .seconds(0.35),
         delay: Duration,
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping () -> Popup
     ) -> some View {
@@ -139,7 +139,7 @@ public extension View {
     ///   - isPresented: A binding to a Boolean value that determines whether to present the popup.
     ///   - duration: The duration of the popup animation in nanoseconds. Default is 350,000,000 nanoseconds.
     ///                  Ensure this duration is longer than the animation's duration.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - popup: A closure returning the popup content. The closure takes a Boolean indicating the presentation state.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     /// - Returns: A view with the popup applied.
@@ -147,7 +147,7 @@ public extension View {
     func popup<Popup: View, Background: View>(
         isPresented: Binding<Bool>,
         duration nanoseconds: UInt64 = 350_000_000,
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping (_ isPresented: Bool) -> Popup
     ) -> some View {
@@ -171,7 +171,7 @@ public extension View {
     ///   - duration: The duration of the popup animation in nanoseconds. Default is 350,000,000 nanoseconds.
     ///                  Ensure this duration is longer than the animation's duration.
     ///   - delay: The amount of time (measured in nanoseconds) to wait before beginning the animations. Specify a value of 0 to begin the animations immediately.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - popup: A closure returning the popup content. The closure takes a Boolean indicating the presentation state.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     /// - Returns: A view with the popup applied.
@@ -180,7 +180,7 @@ public extension View {
         isPresented: Binding<Bool>,
         duration nanoseconds: UInt64 = 350_000_000,
         delay: UInt64,
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping (_ isPresented: Bool) -> Popup
     ) -> some View {
@@ -205,7 +205,7 @@ public extension View {
     ///   - isPresented: A binding to a Boolean value that determines whether to present the popup.
     ///   - duration: The duration of the popup animation in nanoseconds. Default is 350,000,000 nanoseconds.
     ///                  Ensure this duration is longer than the animation's duration.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - popup: A closure returning the popup content.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     /// - Returns: A view with the popup applied.
@@ -213,7 +213,7 @@ public extension View {
     func popup<Popup: View, Background: View>(
         isPresented: Binding<Bool>,
         duration nanoseconds: UInt64 = 350_000_000,
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping () -> Popup
     ) -> some View {
@@ -237,7 +237,7 @@ public extension View {
     ///   - duration: The duration of the popup animation in nanoseconds. Default is 350,000,000 nanoseconds.
     ///                  Ensure this duration is longer than the animation's duration.
     ///   - delay: The amount of time (measured in nanoseconds) to wait before beginning the animations. Specify a value of 0 to begin the animations immediately.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - popup: A closure returning the popup content.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     /// - Returns: A view with the popup applied.
@@ -246,7 +246,7 @@ public extension View {
         isPresented: Binding<Bool>,
         duration nanoseconds: UInt64 = 350_000_000,
         delay: UInt64,
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping () -> Popup
     ) -> some View {
@@ -272,7 +272,7 @@ public extension View {
     ///   - item: A binding to an optional identifiable item that determines whether to present the popup. The popup is presented if the item is non-nil.
     ///   - duration: The duration of the popup animation. Default is 0.35 seconds.
     ///               Ensure this duration is longer than the animation's duration.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     ///   - content: A closure returning the popup content. The closure takes the current item as a parameter.
     /// - Returns: A view with the popup applied.
@@ -280,7 +280,7 @@ public extension View {
     func popup<Popup: View, Background: View, Item: Identifiable & Equatable>(
         item: Binding<Item?>,
         duration: Duration = .seconds(0.35),
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping (_ item: Item) -> Popup
     ) -> some View {
@@ -304,7 +304,7 @@ public extension View {
     ///   - duration: The duration of the popup animation. Default is 0.35 seconds.
     ///               Ensure this duration is longer than the animation's duration.
     ///   - delay: The amount of time to wait before beginning the animations. Specify a value of 0 to begin the animations immediately.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     ///   - content: A closure returning the popup content. The closure takes the current item as a parameter.
     /// - Returns: A view with the popup applied.
@@ -313,7 +313,7 @@ public extension View {
         item: Binding<Item?>,
         duration: Duration = .seconds(0.35),
         delay: Duration,
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping (_ item: Item) -> Popup
     ) -> some View {
@@ -337,7 +337,7 @@ public extension View {
     ///   - item: A binding to an optional identifiable item that determines whether to present the popup. The popup is presented if the item is non-nil.
     ///   - duration: The duration of the popup animation in nanoseconds. Default is 350,000,000 nanoseconds.
     ///                  Ensure this duration is longer than the animation's duration.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     ///   - content: A closure returning the popup content. The closure takes the current item as a parameter.
     /// - Returns: A view with the popup applied.
@@ -345,7 +345,7 @@ public extension View {
     func popup<Popup: View, Background: View, Item: Identifiable & Equatable>(
         item: Binding<Item?>,
         duration nanoseconds: UInt64 = 350_000_000,
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping (_ item: Item) -> Popup
     ) -> some View {
@@ -369,7 +369,7 @@ public extension View {
     ///   - duration: The duration of the popup animation in nanoseconds. Default is 350,000,000 nanoseconds.
     ///                  Ensure this duration is longer than the animation's duration.
     ///   - delay: The amount of time (measured in nanoseconds) to wait before beginning the animations. Specify a value of 0 to begin the animations immediately.
-    ///   - animation: The animation to use when presenting the popup. Default is a spring animation.
+    ///   - animation: The animation to use when presenting the popup. Default is a low-bounce spring (response 0.3, damping fraction 0.88) that resembles system alert presentation.
     ///   - background: A closure returning the background content. The closure takes a Boolean indicating the presentation state.
     ///   - content: A closure returning the popup content. The closure takes the current item as a parameter.
     /// - Returns: A view with the popup applied.
@@ -378,7 +378,7 @@ public extension View {
         item: Binding<Item?>,
         duration nanoseconds: UInt64 = 350_000_000,
         delay: UInt64,
-        animation: Animation = .spring(duration: 0.3, bounce: 0.25, blendDuration: 0.1),
+        animation: Animation = .popupDefault,
         @ViewBuilder background: @escaping (_ isPresented: Bool) -> Background = { Color.black.opacity($0 ? 0.5 : 0) },
         @ViewBuilder content: @escaping (_ item: Item) -> Popup
     ) -> some View {
